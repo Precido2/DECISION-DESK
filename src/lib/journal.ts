@@ -103,9 +103,17 @@ export function isDue(e: JournalEntry, now = Date.now()) {
   return !e.outcome && e.reviewAt <= now;
 }
 
+const noop = () => () => {};
+const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
+
+/** The current time, stable within a minute so it is safe to read while rendering. */
+export function useNow(): number {
+  return useSyncExternalStore(noop, minuteNow, () => 0);
+}
+
 export function useDueCount(): number {
   const entries = useJournal();
-  const now = Date.now();
+  const now = useNow();
   return entries.filter((e) => isDue(e, now)).length;
 }
 

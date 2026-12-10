@@ -14,6 +14,12 @@ Every AI decision tool gives you an answer and forgets you. Decision Desk closes
 
 Everything is stored in your browser (localStorage); nothing is sent anywhere.
 
+## Visual redesign
+
+- **Answers are pictures first.** Every decision opens with a `VerdictHero` (animated 0 to 100 score ring plus a bar race of all options) and adds an `OptionRadar` chart or a Chart. Both re-draw live as you move the sliders.
+- **Branded chat shell.** Paper, ink and wax-red theme that follows the light/dark toggle, a Decision Desk wordmark, an animated balance-scale welcome, and icon starter cards.
+- **Visual journal.** Stat tiles, a dot timeline of every decision (pulsing when a review is due) and a reliability chart of confidence versus results.
+
 ## Run it
 
 ```bash
@@ -24,6 +30,7 @@ npm run dev                                  # open http://localhost:3000
 
 ## What was changed from the scaffold
 
+- `src/lib/viz/`: `VerdictHero` and `OptionRadar`. `src/components/desk-brand.tsx`, `src/lib/desk-theme.ts`: brand art and palette.
 - `src/lib/seal/`: the `DecisionSeal` component; `src/lib/journal.ts`: on-device journal store and calibration; `src/components/journal-screen.tsx` and `src/app/journal/page.tsx`: the review screen.
 - `src/app/globals.css`: paper, ink and wax-red theme.
 - `src/lib/library.ts`: keeps the stock intelligent-ui library and adds 7 Decision Desk rules

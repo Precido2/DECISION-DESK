@@ -7,9 +7,11 @@ import {
   reopenEntry,
   setOutcome,
   useJournal,
+  useNow,
   type JournalEntry,
   type Outcome,
 } from "@/lib/journal";
+import Link from "next/link";
 import { useState } from "react";
 
 const OUTCOMES: { id: Outcome; label: string; hint: string }[] = [
@@ -21,14 +23,14 @@ const OUTCOMES: { id: Outcome; label: string; hint: string }[] = [
 const fmt = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-function daysLeft(e: JournalEntry) {
-  return Math.ceil((e.reviewAt - Date.now()) / 86_400_000);
+function daysLeft(e: JournalEntry, now: number) {
+  return Math.max(0, Math.ceil((e.reviewAt - now) / 86_400_000));
 }
 
 function ReviewCard({ e }: { e: JournalEntry }) {
   const [note, setNote] = useState("");
   return (
-    <article className="dd-jcard dd-jcard--due">
+    <article id={e.id} className="dd-jcard dd-jcard--due">
       <header>
         <span className="dd-tag dd-tag--due">Time to review</span>
         <h3>{e.decision}</h3>
@@ -65,10 +67,10 @@ function ReviewCard({ e }: { e: JournalEntry }) {
 }
 
 function Row({ e }: { e: JournalEntry }) {
-  const left = daysLeft(e);
+  const left = daysLeft(e, useNow());
   const o = OUTCOMES.find((x) => x.id === e.outcome);
   return (
-    <article className="dd-jcard">
+    <article id={e.id} className="dd-jcard">
       <header>
         {o ? (
           <span className={`dd-tag dd-tag--${o.id}`}>{o.label}</span>
@@ -95,6 +97,92 @@ function Row({ e }: { e: JournalEntry }) {
   );
 }
 
+
+const TONE: Record<Outcome, string> = { worked: "var(--dd-good)", meh: "var(--dd-warn)", regret: "var(--dd-seal)" };
+
+function Tiles({ entries, hit }: { entries: JournalEntry[]; hit: number | null }) {
+  const reviewed = entries.filter((e) => e.outcome).sort((a, b) => (b.reviewedAt ?? 0) - (a.reviewedAt ?? 0));
+  let streak = 0;
+  for (const e of reviewed) {
+    if (e.outcome === "regret") break;
+    streak += 1;
+  }
+  const tiles = [
+    { n: entries.length, l: "Sealed", c: "var(--dd-c4)" },
+    { n: reviewed.length, l: "Reviewed", c: "var(--dd-c2)" },
+    { n: hit === null ? "–" : `${Math.round(hit)}%`, l: "Worked out", c: "var(--dd-good)" },
+    { n: streak, l: "No-regret streak", c: "var(--dd-c3)" },
+  ];
+  return (
+    <div className="dd-tiles">
+      {tiles.map((t) => (
+        <div key={t.l} className="dd-tile" style={{ ["--tint" as string]: t.c }}>
+          <b>{t.n}</b>
+          <span>{t.l}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Timeline({ entries }: { entries: JournalEntry[] }) {
+  const now = useNow();
+  const list = [...entries].sort((a, b) => a.sealedAt - b.sealedAt).slice(-24);
+  if (list.length === 0) return null;
+  return (
+    <section aria-label="Decision timeline">
+      <h2>Your decisions over time</h2>
+      <div className="dd-timeline">
+        {list.map((e) => {
+          const due = isDue(e, now);
+          const color = e.outcome ? TONE[e.outcome] : "var(--dd-muted)";
+          return (
+            <a key={e.id} href={"#" + e.id} className="dd-dot" data-due={due || undefined} data-open={!e.outcome || undefined}>
+              <i style={{ background: e.outcome ? color : "transparent", borderColor: due ? "var(--dd-seal)" : color }} />
+              <span>{e.decision}</span>
+            </a>
+          );
+        })}
+      </div>
+      <div className="dd-legend">
+        <span><i style={{ background: TONE.worked }} />Worked</span>
+        <span><i style={{ background: TONE.meh }} />Mixed</span>
+        <span><i style={{ background: TONE.regret }} />Regret</span>
+        <span><i className="dd-legend__open" />Waiting</span>
+      </div>
+    </section>
+  );
+}
+
+function Reliability({ cal }: { cal: NonNullable<ReturnType<typeof calibration>> }) {
+  const W = 300;
+  const pad = 34;
+  const x = (v: number) => pad + ((v - 50) / 50) * (W - pad - 12);
+  const y = (v: number) => W - pad - (v / 100) * (W - pad - 12);
+  return (
+    <figure className="dd-rel">
+      <svg viewBox={`0 0 ${W} ${W}`} role="img" aria-label="Stated confidence versus how often it worked">
+        {[50, 75, 100].map((v) => (
+          <g key={v}>
+            <line x1={pad} x2={W - 12} y1={y(v)} y2={y(v)} className="dd-rel__grid" />
+            <text x={pad - 6} y={y(v) + 4} textAnchor="end" className="dd-rel__t">{v}%</text>
+            <text x={x(v)} y={W - pad + 16} textAnchor="middle" className="dd-rel__t">{v}%</text>
+          </g>
+        ))}
+        <line x1={x(50)} y1={y(50)} x2={x(100)} y2={y(100)} className="dd-rel__diag" />
+        {cal.buckets.map((b) => (
+          <circle key={b.label} cx={x(b.conf)} cy={y(b.hit)} r={7 + b.n * 2} className="dd-rel__pt" fill={b.hit >= b.conf - 5 ? "var(--dd-good)" : "var(--dd-seal)"}>
+            <title>{`${b.label}: said ${Math.round(b.conf)}%, worked ${Math.round(b.hit)}% (${b.n})`}</title>
+          </circle>
+        ))}
+        <text x={(W + pad) / 2} y={W - 2} textAnchor="middle" className="dd-rel__t">How sure you said you were</text>
+        <text transform={`translate(10 ${W / 2}) rotate(-90)`} textAnchor="middle" className="dd-rel__t">Actually worked</text>
+      </svg>
+      <figcaption>Dots above the dashed line mean you were underconfident; below means overconfident.</figcaption>
+    </figure>
+  );
+}
+
 function Gauge({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="dd-gauge">
@@ -111,7 +199,7 @@ function Gauge({ label, value, tone }: { label: string; value: number; tone: str
 
 export default function JournalScreen() {
   const entries = useJournal();
-  const now = Date.now();
+  const now = useNow();
   const due = entries.filter((e) => isDue(e, now));
   const waiting = entries.filter((e) => !e.outcome && !isDue(e, now));
   const done = entries.filter((e) => e.outcome);
@@ -120,9 +208,9 @@ export default function JournalScreen() {
   return (
     <main className="dd-journal">
       <nav className="dd-journal__nav">
-        <a href="/" className="dd-link">
+        <Link href="/" className="dd-link">
           ← Back to the desk
-        </a>
+        </Link>
       </nav>
       <h1>Decision Journal</h1>
       <p className="dd-journal__lede">
@@ -130,12 +218,16 @@ export default function JournalScreen() {
         it went, and see how well your confidence matches reality.
       </p>
 
+      {entries.length > 0 ? <Tiles entries={entries} hit={cal ? cal.hitRate : null} /> : null}
+      <Timeline entries={entries} />
+
       {cal ? (
         <section className="dd-cal" aria-label="Calibration">
           <h2>Your calibration</h2>
           <Gauge label="How sure you said you were" value={cal.avgConfidence} tone="ink" />
           <Gauge label="How often it actually worked" value={cal.hitRate} tone="good" />
           <p className="dd-cal__verdict">{cal.verdict}</p>
+          <Reliability cal={cal} />
           <div className="dd-buckets">
             {cal.buckets.map((b) => (
               <div key={b.label} className="dd-bucket">
@@ -156,9 +248,9 @@ export default function JournalScreen() {
             Ask the desk a decision. At the bottom of the answer, tap <b>Seal this decision</b> and
             it will wait for you here.
           </p>
-          <a className="dd-btn" href="/">
+          <Link className="dd-btn" href="/">
             Go decide something
-          </a>
+          </Link>
         </section>
       ) : null}
 

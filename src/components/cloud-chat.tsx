@@ -1,11 +1,12 @@
 "use client";
 
-import { OpenUIWordmark } from "@/components/openui-wordmark";
+import { DeskHeroArt, DeskWordmark } from "@/components/desk-brand";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
 import { MODEL_OPTIONS } from "@/lib/models";
 import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
 import JournalLink from "@/components/journal-link";
 import { library } from "@/lib/library";
+import { DESK_DARK, DESK_LIGHT } from "@/lib/desk-theme";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import {
   AgentInterface,
@@ -15,7 +16,6 @@ import {
   ModelSwitcher,
   useOpenuiCloudStorage,
   useThemeModePreference,
-  WelcomeMascot,
 } from "@openuidev/react-ui";
 
 export default function CloudChat() {
@@ -40,7 +40,8 @@ export default function CloudChat() {
   });
 
   return (
-    <ThemeProvider mode={mode}>
+    <div className={`dd-root ${mode === "dark" ? "dd-dark" : "dd-light"}`}>
+      <ThemeProvider mode={mode} lightTheme={DESK_LIGHT} darkTheme={DESK_DARK}>
       <AgentInterface
         storage={storage}
         llm={llm}
@@ -49,7 +50,7 @@ export default function CloudChat() {
         theme={{ mode }}
         starters={STARTERS}
       >
-        <AgentInterface.SidebarHeader agentName={<OpenUIWordmark mode={mode} />} />
+        <AgentInterface.SidebarHeader agentName={<DeskWordmark />} />
         <AgentInterface.SidebarFooter>
           <JournalLink />
           <AgentInterface.ThemeModeToggle mode={mode} onModeChange={setPreference} />
@@ -75,12 +76,14 @@ export default function CloudChat() {
           }
         />
         <AgentInterface.Welcome
-          image={<WelcomeMascot />}
-          title="What are you deciding? Seal it, then find out if you were right."
+          image={<DeskHeroArt />}
+          title="What are you deciding?"
+          description="Get a screen you can tune. Seal your pick. Come back and learn if you were right."
           starterVariant="card"
           glowAnimation
         />
       </AgentInterface>
-    </ThemeProvider>
+      </ThemeProvider>
+    </div>
   );
 }
