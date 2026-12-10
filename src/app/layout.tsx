@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 
 // Variable Inter (no fixed weights), so the theme's in-between Medium (560)
@@ -8,9 +8,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--dd-serif" });
+
 export const metadata: Metadata = {
-  title: "OpenUI",
-  description: "Managed OpenUI Cloud Chat with web and image search tools",
+  title: "Decision Desk",
+  description: "Answers that are screens you tune, then a journal that tells you whether your decisions were any good.",
 };
 
 export default function RootLayout({
@@ -20,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>{children}</body>
+      <body className={`${inter.className} ${fraunces.variable}`}>{children}</body>
     </html>
   );
 }

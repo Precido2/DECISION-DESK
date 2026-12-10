@@ -86,3 +86,377 @@ strong {
 [data-openui-devtools-root] {
   font-variation-settings: normal;
 }
+
+/* ---------- Decision Desk theme: paper, ink and a wax-red seal ---------- */
+:root {
+  --dd-paper: #f6f1e7;
+  --dd-card: #fffdf8;
+  --dd-ink: #1d1a16;
+  --dd-muted: #6f675a;
+  --dd-line: #e3dac8;
+  --dd-seal: #b3261e;
+  --dd-good: #2f6b4f;
+  --dd-warn: #b7791f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dd-paper: #16130f;
+    --dd-card: #1f1b16;
+    --dd-ink: #f2ebdc;
+    --dd-muted: #a39a87;
+    --dd-line: #332e26;
+    --dd-seal: #e5594f;
+    --dd-good: #6fbf97;
+    --dd-warn: #e0a84a;
+  }
+}
+body {
+  background: var(--dd-paper);
+}
+
+.dd-seal {
+  position: relative;
+  margin-top: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  background: var(--dd-card);
+  color: var(--dd-ink);
+  border: 1.5px dashed var(--dd-line);
+  border-radius: 16px;
+  font-family: inherit;
+}
+.dd-seal[data-sealed] {
+  border-style: solid;
+  border-color: var(--dd-seal);
+}
+.dd-seal__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dd-seal__stamp {
+  display: grid;
+  place-items: center;
+  min-width: 74px;
+  height: 74px;
+  border: 3px double var(--dd-seal);
+  border-radius: 50%;
+  color: var(--dd-seal);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  transform: rotate(-12deg);
+  opacity: 0.55;
+  transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.2s;
+}
+.dd-seal[data-sealed] .dd-seal__stamp {
+  opacity: 1;
+  transform: rotate(-8deg) scale(1.08);
+  background: color-mix(in srgb, var(--dd-seal) 10%, transparent);
+}
+.dd-seal__eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--dd-muted);
+}
+.dd-seal__title {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.dd-seal__pick {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dd-ink) 5%, transparent);
+}
+.dd-seal__pick span,
+.dd-seal__tripwire span {
+  font-size: 12px;
+  color: var(--dd-muted);
+}
+.dd-seal__pick strong {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 20px;
+}
+.dd-seal__tripwire {
+  font-size: 14px;
+}
+.dd-seal__row {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.dd-seal__row input[type="range"] {
+  width: 100%;
+  accent-color: var(--dd-seal);
+}
+.dd-seal__done {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.dd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dd-chip {
+  padding: 7px 14px;
+  border: 1px solid var(--dd-line);
+  border-radius: 999px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--dd-ink);
+}
+.dd-chip[data-on] {
+  background: var(--dd-ink);
+  color: var(--dd-paper);
+  border-color: var(--dd-ink);
+}
+.dd-btn {
+  display: inline-block;
+  text-align: center;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--dd-seal);
+  color: #fff;
+  font-weight: 650;
+  border: 0;
+}
+.dd-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dd-btn--ghost {
+  background: transparent;
+  color: var(--dd-ink);
+  border: 1px solid var(--dd-line);
+}
+
+/* sidebar link */
+.dd-sidelink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--dd-line);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--dd-ink);
+}
+.dd-sidelink:hover {
+  background: color-mix(in srgb, var(--dd-ink) 6%, transparent);
+}
+.dd-sidelink__count {
+  color: var(--dd-muted);
+  font-size: 12px;
+}
+.dd-badge {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--dd-seal);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* journal screen */
+.dd-journal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+  color: var(--dd-ink);
+}
+.dd-journal h1 {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 40px;
+  line-height: 1.1;
+  margin: 18px 0 10px;
+}
+.dd-journal h2 {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 22px;
+  margin: 32px 0 12px;
+}
+.dd-journal__lede {
+  color: var(--dd-muted);
+  font-size: 16px;
+  max-width: 56ch;
+}
+.dd-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--dd-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dd-link--danger:hover {
+  color: var(--dd-seal);
+}
+.dd-jcard {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  background: var(--dd-card);
+  border: 1px solid var(--dd-line);
+  border-radius: 16px;
+}
+.dd-jcard--due {
+  border-color: var(--dd-seal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dd-seal) 12%, transparent);
+}
+.dd-jcard h3 {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 20px;
+  margin-top: 6px;
+}
+.dd-jpick span {
+  color: var(--dd-muted);
+  font-size: 13px;
+}
+.dd-jtrip {
+  font-size: 14px;
+  color: var(--dd-muted);
+}
+.dd-jactions {
+  display: flex;
+  gap: 16px;
+}
+.dd-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  border: 1px solid var(--dd-line);
+  color: var(--dd-muted);
+}
+.dd-tag--due,
+.dd-tag--regret {
+  color: var(--dd-seal);
+  border-color: var(--dd-seal);
+}
+.dd-tag--worked {
+  color: var(--dd-good);
+  border-color: var(--dd-good);
+}
+.dd-tag--meh {
+  color: var(--dd-warn);
+  border-color: var(--dd-warn);
+}
+.dd-outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.dd-outcome {
+  display: grid;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 1.5px solid var(--dd-line);
+  border-radius: 14px;
+  background: transparent;
+  text-align: center;
+}
+.dd-outcome span {
+  font-size: 12px;
+  color: var(--dd-muted);
+}
+.dd-outcome--worked:hover {
+  border-color: var(--dd-good);
+  background: color-mix(in srgb, var(--dd-good) 10%, transparent);
+}
+.dd-outcome--meh:hover {
+  border-color: var(--dd-warn);
+  background: color-mix(in srgb, var(--dd-warn) 10%, transparent);
+}
+.dd-outcome--regret:hover {
+  border-color: var(--dd-seal);
+  background: color-mix(in srgb, var(--dd-seal) 10%, transparent);
+}
+.dd-note {
+  padding: 10px 12px;
+  border: 1px solid var(--dd-line);
+  border-radius: 10px;
+  background: transparent;
+}
+.dd-cal {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px;
+  background: var(--dd-card);
+  border: 1px solid var(--dd-line);
+  border-radius: 18px;
+}
+.dd-cal h2 {
+  margin: 0;
+}
+.dd-gauge__label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.dd-gauge__bar {
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dd-ink) 8%, transparent);
+  overflow: hidden;
+}
+.dd-gauge__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+.dd-gauge__fill--ink {
+  background: var(--dd-ink);
+}
+.dd-gauge__fill--good {
+  background: var(--dd-good);
+}
+.dd-cal__verdict {
+  font-family: var(--dd-serif), Georgia, serif;
+  font-size: 18px;
+}
+.dd-buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dd-bucket {
+  display: grid;
+  padding: 8px 12px;
+  border: 1px solid var(--dd-line);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.dd-bucket span {
+  color: var(--dd-muted);
+}
+.dd-empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 32px;
+  padding: 24px;
+  border: 1.5px dashed var(--dd-line);
+  border-radius: 18px;
+}
+@media (max-width: 520px) {
+  .dd-outcomes {
+    grid-template-columns: 1fr;
+  }
+}

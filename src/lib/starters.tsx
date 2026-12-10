@@ -16,6 +16,10 @@ export const STARTERS = [
     prompt: "Plan my week so I can fit in work, study, exercise and rest.",
   },
   {
+    displayText: "Should I quit my job?",
+    prompt: "Should I quit my job for something new? Give me a scorecard I can tune and let me seal my decision.",
+  },
+  {
     displayText: "Pick a phone plan",
     prompt: "Help me pick a mobile data plan that fits how much I use.",
   },

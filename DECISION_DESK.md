@@ -3,6 +3,17 @@
 Burn the Chat buildathon entry, Application track. Ask a messy real-life decision and the
 answer is a screen you can tune (weighted scorecards, calculators, timelines), not an essay.
 
+## The rare part: the Decision Journal
+
+Every AI decision tool gives you an answer and forgets you. Decision Desk closes the loop:
+
+1. Each answer is a screen you tune (scorecards, calculators, timelines), not an essay.
+2. It ends with a **Decision Seal**: tap to lock the pick, set how sure you are, and set a review date and a "change my mind if" tripwire.
+3. `/journal` brings you back. When a review is due, one tap says Worked, Mixed or Regret.
+4. A **calibration** view compares how sure you said you were with how often it worked, and tells you if you run overconfident.
+
+Everything is stored in your browser (localStorage); nothing is sent anywhere.
+
 ## Run it
 
 ```bash
@@ -13,6 +24,8 @@ npm run dev                                  # open http://localhost:3000
 
 ## What was changed from the scaffold
 
+- `src/lib/seal/`: the `DecisionSeal` component; `src/lib/journal.ts`: on-device journal store and calibration; `src/components/journal-screen.tsx` and `src/app/journal/page.tsx`: the review screen.
+- `src/app/globals.css`: paper, ink and wax-red theme.
 - `src/lib/library.ts`: keeps the stock intelligent-ui library and adds 7 Decision Desk rules
   plus one validated example (a weighted laptop scorecard that re-ranks live).
 - `src/lib/starters.tsx`: four decision starters.

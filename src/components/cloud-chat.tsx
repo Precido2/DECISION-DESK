@@ -4,7 +4,9 @@ import { OpenUIWordmark } from "@/components/openui-wordmark";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
 import { MODEL_OPTIONS } from "@/lib/models";
 import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
-import { library, ThemeProvider } from "@openuidev/intelligent-ui-library";
+import JournalLink from "@/components/journal-link";
+import { library } from "@/lib/library";
+import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import {
   AgentInterface,
   fetchLLM,
@@ -49,6 +51,7 @@ export default function CloudChat() {
       >
         <AgentInterface.SidebarHeader agentName={<OpenUIWordmark mode={mode} />} />
         <AgentInterface.SidebarFooter>
+          <JournalLink />
           <AgentInterface.ThemeModeToggle mode={mode} onModeChange={setPreference} />
         </AgentInterface.SidebarFooter>
         <AgentInterface.MobileHeader
@@ -73,7 +76,7 @@ export default function CloudChat() {
         />
         <AgentInterface.Welcome
           image={<WelcomeMascot />}
-          title="What are you trying to decide?"
+          title="What are you deciding? Seal it, then find out if you were right."
           starterVariant="card"
           glowAnimation
         />
